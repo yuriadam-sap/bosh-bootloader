@@ -66,6 +66,11 @@ variable "vpc_cidr" {
 resource "aws_eip" "jumpbox_eip" {
   depends_on = [aws_internet_gateway.ig]
   domain     = "vpc"
+
+  tags = {
+    Name  = "${var.env_id}-jumpbox"
+    EnvID = var.env_id
+  }
 }
 
 resource "tls_private_key" "bosh_vms" {
@@ -76,6 +81,11 @@ resource "tls_private_key" "bosh_vms" {
 resource "aws_key_pair" "bosh_vms" {
   key_name   = "${var.env_id}_bosh_vms"
   public_key = tls_private_key.bosh_vms.public_key_openssh
+
+  tags = {
+    Name  = "${var.env_id}-bosh-vms"
+    EnvID = var.env_id
+  }
 }
 
 resource "aws_security_group" "nat_security_group" {
@@ -84,7 +94,8 @@ resource "aws_security_group" "nat_security_group" {
   vpc_id      = local.vpc_id
 
   tags = {
-    Name = "${var.env_id}-nat-security-group"
+    Name  = "${var.env_id}-nat-security-group"
+    EnvID = var.env_id
   }
 
   lifecycle {
@@ -140,7 +151,7 @@ resource "aws_nat_gateway" "nat" {
 
   tags = {
     Name  = "${var.env_id}-nat"
-    EnvID = "${var.env_id}"
+    EnvID = var.env_id
   }
 }
 
@@ -149,7 +160,7 @@ resource "aws_eip" "nat_eip" {
 
   tags = {
     Name  = "${var.env_id}-nat"
-    EnvID = "${var.env_id}"
+    EnvID = var.env_id
   }
 }
 
@@ -163,7 +174,8 @@ resource "aws_security_group" "internal_security_group" {
   vpc_id      = local.vpc_id
 
   tags = {
-    Name = "${var.env_id}-internal-security-group"
+    Name  = "${var.env_id}-internal-security-group"
+    EnvID = var.env_id
   }
 
   lifecycle {
@@ -224,7 +236,8 @@ resource "aws_security_group" "bosh_security_group" {
   vpc_id      = local.vpc_id
 
   tags = {
-    Name = "${var.env_id}-bosh-security-group"
+    Name  = "${var.env_id}-bosh-security-group"
+    EnvID = var.env_id
   }
 
   lifecycle {
@@ -311,7 +324,8 @@ resource "aws_security_group" "jumpbox" {
   vpc_id      = local.vpc_id
 
   tags = {
-    Name = "${var.env_id}-jumpbox-security-group"
+    Name  = "${var.env_id}-jumpbox-security-group"
+    EnvID = var.env_id
   }
 
   lifecycle {
@@ -396,12 +410,18 @@ resource "aws_subnet" "bosh_subnet" {
   enable_dns64                    = var.dualstack
 
   tags = {
-    Name = "${var.env_id}-bosh-subnet"
+    Name  = "${var.env_id}-bosh-subnet"
+    EnvID = var.env_id
   }
 }
 
 resource "aws_route_table" "bosh_route_table" {
   vpc_id = local.vpc_id
+
+  tags = {
+    Name  = "${var.env_id}-bosh-route-table"
+    EnvID = var.env_id
+  }
 }
 
 resource "aws_route" "bosh_route_table" {
@@ -433,7 +453,8 @@ resource "aws_subnet" "internal_subnets" {
   enable_dns64                    = var.dualstack
 
   tags = {
-    Name = "${var.env_id}-internal-subnet${count.index}"
+    Name  = "${var.env_id}-internal-subnet${count.index}"
+    EnvID = var.env_id
   }
 
   lifecycle {
@@ -447,6 +468,11 @@ resource "aws_route_table" "nated_route_table" {
   route {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.nat.id
+  }
+
+  tags = {
+    Name  = "${var.env_id}-nated-route-table"
+    EnvID = var.env_id
   }
 }
 
@@ -467,7 +493,8 @@ resource "aws_internet_gateway" "ig" {
   vpc_id = local.vpc_id
 
   tags = {
-    Name = "${var.env_id}"
+    Name  = "${var.env_id}"
+    EnvID = var.env_id
   }
 }
 
@@ -476,7 +503,8 @@ resource "aws_egress_only_internet_gateway" "egress_ipv6" {
   vpc_id = local.vpc_id
 
   tags = {
-    Name = "${var.env_id}"
+    Name  = "${var.env_id}"
+    EnvID = var.env_id
   }
 }
 
@@ -490,6 +518,11 @@ locals {
 
 resource "aws_kms_key" "kms_key" {
   enable_key_rotation = true
+
+  tags = {
+    Name  = "${var.env_id}-kms"
+    EnvID = var.env_id
+  }
 }
 
 output "default_key_name" {
