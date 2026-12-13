@@ -151,7 +151,8 @@ resource "aws_cloudwatch_log_group" "bbl" {
   name_prefix = "${var.short_env_id}-log-group"
 
   tags = {
-    Name = "${var.env_id}"
+    Name  = "${var.env_id}"
+    EnvID = var.env_id
   }
 }
 
